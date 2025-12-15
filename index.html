@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suitability Pro • Com Legenda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6; /* Azul */
+            --accent: #f59e0b;  /* Ouro */
+            --danger: #ef4444;  /* Vermelho */
+            --border: rgba(255,255,255,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* HEADER */
+        header { padding: 24px; border-bottom: 1px solid var(--border); text-align: center; }
+        .brand { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--primary); font-weight: 800; }
+        h1 { font-size: 24px; margin-top: 8px; }
+
+        /* PROGRESS BAR */
+        .progress-container { height: 6px; background: rgba(255,255,255,0.05); width: 100%; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.4s ease; }
+
+        /* SCREENS */
+        .screen { padding: 32px; display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* INTRO & QUESTIONS */
+        .intro-content { text-align: center; }
+        .intro-icon { font-size: 60px; color: var(--accent); margin-bottom: 20px; }
+        .btn-start { background: var(--primary); color: white; border: none; padding: 16px 32px; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 24px; transition: transform 0.2s; }
+        .btn-start:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        
+        .question-count { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+        .question-text { font-size: 20px; font-weight: 600; margin-bottom: 24px; line-height: 1.4; }
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        .option-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 16px 20px; border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+        .option-card:hover { background: rgba(59, 130, 246, 0.1); border-color: var(--primary); }
+        .option-letter { width: 28px; height: 28px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+
+        /* RESULT SCREEN */
+        .result-header { text-align: center; margin-bottom: 24px; }
+        .profile-badge { display: inline-block; padding: 8px 16px; border-radius: 50px; font-size: 14px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }
+        .profile-conservador { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+        .profile-moderado { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+        .profile-arrojado { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+        /* CHART SECTION (Updated) */
+        .chart-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .donut-chart {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+            /* Gradient is set via JS now */
+        }
+        .donut-hole {
+            width: 120px; height: 120px;
+            background: var(--card-bg); /* Match card background to create hole */
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 2;
+        }
+        .chart-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;}
+        .chart-value { font-size: 18px; font-weight: 800; color: var(--text-color); margin-top: 2px; }
+
+        /* LEGENDA (NEW) */
+        .chart-legend {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .legend-item:last-child { border-bottom: none; }
+        
+        .legend-info { display: flex; align-items: center; gap: 8px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 4px; }
+        .legend-pct { font-weight: 700; }
+
+        /* RECOMMENDATIONS */
+        .recommendation-box { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; }
+        .rec-title { font-size: 14px; color: var(--primary); font-weight: 700; margin-bottom: 12px; display: block;}
+        .rec-list { list-style: none; }
+        .rec-list li { margin-bottom: 10px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+        .rec-list li i { margin-top: 4px; font-size: 12px; }
+        
+        .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 100%; padding: 12px; border-radius: 8px; margin-top: 24px; cursor: pointer; transition: 0.2s;}
+        .btn-reset:hover { border-color: var(--text-color); color: var(--text-color); background: rgba(255,255,255,0.05); }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="brand"><i class="fa-solid fa-chart-pie"></i> Suitability Pro</div>
+            <h1>Perfil de Investidor</h1>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- TELA 1: INTRO -->
+        <div class="screen active" id="screenIntro">
+            <div class="intro-content">
+                <div class="intro-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <p style="color: var(--text-muted); line-height: 1.6;">
+                    Este teste analisa sua tolerância ao risco, horizonte de tempo e objetivos para definir a carteira ideal.
+                </p>
+                <button class="btn-start" onclick="startQuiz()">Iniciar Teste</button>
+            </div>
+        </div>
+
+        <!-- TELA 2: PERGUNTAS -->
+        <div class="screen" id="screenQuestion">
+            <div class="question-count">Pergunta <span id="qCurrent">1</span> de <span id="qTotal">5</span></div>
+            <div class="question-text" id="questionText">---</div>
+            <div class="options-grid" id="optionsContainer"></div>
+        </div>
+
+        <!-- TELA 3: RESULTADO -->
+        <div class="screen" id="screenResult">
+            <div class="result-header">
+                <span id="resultBadge" class="profile-badge">---</span>
+                <h2 id="resultTitle">---</h2>
+                <p id="resultDesc" style="color: var(--text-muted); margin-top: 8px; font-size: 14px; line-height: 1.5;">---</p>
+            </div>
+
+            <!-- ÁREA DO GRÁFICO ATUALIZADA -->
+            <div class="chart-section">
+                <div class="donut-chart" id="resultChart">
+                    <div class="donut-hole">
+                        <span class="chart-label">Alocação</span>
+                        <span class="chart-value">Sugerida</span>
+                    </div>
+                </div>
+                
+                <div class="chart-legend" id="chartLegend">
+                    <!-- Legenda injetada via JS -->
+                </div>
+            </div>
+
+            <div class="recommendation-box">
+                <span class="rec-title">ATIVOS RECOMENDADOS</span>
+                <ul class="rec-list" id="assetList"></ul>
+            </div>
+
+            <button class="btn-reset" onclick="resetQuiz()">Refazer Teste</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DADOS (Mesmos dados, lógica de visualização melhorada) ---
+        const questions = [
+            {
+                text: "Qual é o seu principal objetivo com este investimento?",
+                options: [
+                    { txt: "Preservar meu patrimônio. Não posso perder dinheiro.", points: 1 },
+                    { txt: "Ganhar da inflação e ter um lucro moderado.", points: 2 },
+                    { txt: "Multiplicar capital, aceitando oscilações de curto prazo.", points: 4 }
+                ]
+            },
+            {
+                text: "Por quanto tempo você pretende deixar o dinheiro investido?",
+                options: [
+                    { txt: "Menos de 1 ano (Preciso de liquidez).", points: 1 },
+                    { txt: "Entre 2 a 5 anos.", points: 3 },
+                    { txt: "Acima de 5 anos (Foco no longo prazo).", points: 5 }
+                ]
+            },
+            {
+                text: "Como você reagiria se seus investimentos caíssem 20% em um mês?",
+                options: [
+                    { txt: "Entraria em pânico e sacaria tudo imediatamente.", points: 1 },
+                    { txt: "Ficaria preocupado, mas aguardaria recuperação.", points: 3 },
+                    { txt: "Aproveitaria a oportunidade para investir mais.", points: 5 }
+                ]
+            },
+            {
+                text: "Qual seu conhecimento sobre o mercado financeiro?",
+                options: [
+                    { txt: "Baixo. Só conheço Poupança e CDB.", points: 1 },
+                    { txt: "Médio. Conheço FIIs e Tesouro Direto.", points: 3 },
+                    { txt: "Alto. Opero Ações, Cripto ou Derivativos.", points: 5 }
+                ]
+            },
+            {
+                text: "Quanto da sua renda mensal você consegue investir?",
+                options: [
+                    { txt: "Menos de 10% (Sobrando pouco).", points: 1 },
+                    { txt: "Entre 10% e 30%.", points: 3 },
+                    { txt: "Mais de 30% (Tenho estabilidade).", points: 4 }
+                ]
+            }
+        ];
+
+        let currentQIndex = 0;
+        let totalScore = 0;
+
+        const screens = {
+            intro: document.getElementById('screenIntro'),
+            quiz: document.getElementById('screenQuestion'),
+            result: document.getElementById('screenResult')
+        };
+
+        const els = {
+            qText: document.getElementById('questionText'),
+            opts: document.getElementById('optionsContainer'),
+            qCurr: document.getElementById('qCurrent'),
+            qTot: document.getElementById('qTotal'),
+            bar: document.getElementById('progressBar'),
+            badge: document.getElementById('resultBadge'),
+            rTitle: document.getElementById('resultTitle'),
+            rDesc: document.getElementById('resultDesc'),
+            chart: document.getElementById('resultChart'),
+            legend: document.getElementById('chartLegend'),
+            list: document.getElementById('assetList')
+        };
+
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[name].classList.add('active');
+        }
+
+        function startQuiz() {
+            currentQIndex = 0;
+            totalScore = 0;
+            els.qTot.textContent = questions.length;
+            showScreen('quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQIndex];
+            els.qCurr.textContent = currentQIndex + 1;
+            els.qText.textContent = q.text;
+            els.bar.style.width = `${((currentQIndex) / questions.length) * 100}%`;
+
+            els.opts.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-card';
+                btn.onclick = () => selectOption(opt.points);
+                btn.innerHTML = `<div class="option-letter">${['A', 'B', 'C'][idx]}</div><div>${opt.txt}</div>`;
+                els.opts.appendChild(btn);
+            });
+        }
+
+        function selectOption(points) {
+            totalScore += points;
+            currentQIndex++;
+            if (currentQIndex < questions.length) loadQuestion();
+            else {
+                els.bar.style.width = '100%';
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            let profile = '';
+            if (totalScore <= 10) profile = 'conservador';
+            else if (totalScore <= 17) profile = 'moderado';
+            else profile = 'arrojado';
+            renderResult(profile);
+            showScreen('result');
+        }
+
+        function renderResult(profile) {
+            // Definição das alocações e cores
+            const colors = {
+                fixa: '#3b82f6', // Azul
+                multi: '#f59e0b', // Ouro
+                risco: '#ef4444'  // Vermelho
+            };
+
+            const data = {
+                conservador: {
+                    title: "Conservador",
+                    desc: "Sua prioridade é segurança total. Você prefere estabilidade a retornos incertos.",
+                    style: "profile-conservador",
+                    // Alocação Exata
+                    allocations: [
+                        { label: "Renda Fixa / Pós-Fixada", pct: 90, color: colors.fixa },
+                        { label: "Inflação / Multimercado", pct: 10, color: colors.multi },
+                        { label: "Renda Variável", pct: 0, color: colors.risco }
+                    ],
+                    assets: [
+                        { icon: "fa-shield-halved", txt: "Tesouro Selic (Reserva)" },
+                        { icon: "fa-building-columns", txt: "CDBs e LCI/LCA (Com FGC)" },
+                        { icon: "fa-chart-line", txt: "Tesouro IPCA+ (Longo Prazo)" }
+                    ]
+                },
+                moderado: {
+                    title: "Moderado",
+                    desc: "Você busca equilíbrio. Aceita uma pitada de risco para superar a média do mercado.",
+                    style: "profile-moderado",
+                    allocations: [
+                        { label: "Renda Fixa / IPCA+", pct: 60, color: colors.fixa },
+                        { label: "Fundos Imobiliários (FIIs)", pct: 30, color: colors.multi },
+                        { label: "Ações / Risco", pct: 10, color: colors.risco }
+                    ],
+                    assets: [
+                        { icon: "fa-money-bill-trend-up", txt: "Tesouro IPCA+ e Crédito Privado" },
+                        { icon: "fa-city", txt: "FIIs (Tijolo e Papel)" },
+                        { icon: "fa-layer-group", txt: "ETFs (IVVB11, BOVA11)" }
+                    ]
+                },
+                arrojado: {
+                    title: "Arrojado",
+                    desc: "Foco no longo prazo. A volatilidade não te assusta, pois você busca multiplicação.",
+                    style: "profile-arrojado",
+                    allocations: [
+                        { label: "Renda Fixa (Oportunidade)", pct: 20, color: colors.fixa },
+                        { label: "Fundos Imobiliários", pct: 30, color: colors.multi },
+                        { label: "Ações e Internacionais", pct: 50, color: colors.risco }
+                    ],
+                    assets: [
+                        { icon: "fa-chart-column", txt: "Ações (Small Caps e Blue Chips)" },
+                        { icon: "fa-city", txt: "FIIs Diversificados" },
+                        { icon: "fa-bitcoin", txt: "Cripto e Investimento Global" }
+                    ]
+                }
+            };
+
+            const p = data[profile];
+
+            // 1. Textos
+            els.badge.textContent = p.title;
+            els.badge.className = `profile-badge ${p.style}`;
+            els.rTitle.textContent = `Você é ${p.title}`;
+            els.rDesc.textContent = p.desc;
+
+            // 2. Montar Gráfico Dinâmico (Conic Gradient)
+            let gradientStr = "";
+            let currentPct = 0;
+            
+            p.allocations.forEach(item => {
+                const start = currentPct;
+                const end = currentPct + item.pct;
+                gradientStr += `${item.color} ${start}% ${end}%, `;
+                currentPct = end;
+            });
+            // Remove a última vírgula e espaço
+            gradientStr = gradientStr.slice(0, -2);
+            els.chart.style.background = `conic-gradient(${gradientStr})`;
+
+            // 3. Montar Legenda
+            els.legend.innerHTML = '';
+            p.allocations.forEach(item => {
+                if(item.pct > 0) { // Só mostra se tiver %
+                    const div = document.createElement('div');
+                    div.className = 'legend-item';
+                    div.innerHTML = `
+                        <div class="legend-info">
+                            <div class="legend-dot" style="background:${item.color}"></div>
+                            <span>${item.label}</span>
+                        </div>
+                        <div class="legend-pct" style="color:${item.color}">${item.pct}%</div>
+                    `;
+                    els.legend.appendChild(div);
+                }
+            });
+
+            // 4. Lista de Ativos
+            els.list.innerHTML = '';
+            p.assets.forEach(a => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fa-solid ${a.icon}" style="color:var(--primary)"></i> ${a.txt}`;
+                els.list.appendChild(li);
+            });
+        }
+
+        function resetQuiz() {
+            showScreen('intro');
+            els.bar.style.width = '0%';
+        }
+    </script>
+</body>
+</html>
